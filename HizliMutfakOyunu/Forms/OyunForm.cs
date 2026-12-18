@@ -5,7 +5,7 @@ using Timer = System.Windows.Forms.Timer;
 namespace HizliMutfakOyunu;
 
 /// <summary>
-/// Sipariş hazırlama oyununun oynandığı ana oyun formu.
+/// Sipariş hazırlama oyununun oynandığı tam ekran oyun formu.
 /// </summary>
 public class OyunForm : Form
 {
@@ -43,7 +43,6 @@ public class OyunForm : Form
     private readonly List<string> _hazirlananTepsi = new();
     private readonly List<string> _siparisGecmisi = new();
 
-    private readonly Panel pnlIcerik;
     private readonly Label lblBilgi;
     private readonly Label lblSure;
     private readonly Label lblMesaj;
@@ -58,197 +57,220 @@ public class OyunForm : Form
         _seviye = baslangicSeviyesi;
 
         Text = "Hızlı Mutfak - Mutfak Tezgahı";
-        Size = new Size(900, 650);
+        Size = new Size(1024, 700);
         WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(245, 238, 228);
-        Font = new Font("Segoe UI", 10F);
+        BackColor = Color.FromArgb(250, 246, 240);
+        Font = new Font("Segoe UI", 12F);
 
-        pnlIcerik = new Panel
+        // Ana Tam Ekran Tablosu
+        var anaDuzen = new TableLayoutPanel
         {
-            Size = new Size(745, 520),
-            BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
+            Dock = DockStyle.Fill,
+            Padding = new Padding(25, 18, 25, 18),
+            RowCount = 6,
+            ColumnCount = 1
         };
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
 
-        // Üst Durum Paneli
+        // 1. Üst Durum Çubuğu
         var pnlUst = new Panel
         {
-            Location = new Point(15, 12),
-            Size = new Size(715, 50),
-            BackColor = Color.FromArgb(44, 62, 80)
+            Dock = DockStyle.Fill,
+            BackColor = Color.FromArgb(44, 62, 80),
+            Padding = new Padding(15, 0, 15, 0)
         };
-
         lblBilgi = new Label
         {
+            Dock = DockStyle.Fill,
             ForeColor = Color.White,
-            Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-            Location = new Point(12, 12),
-            Size = new Size(690, 26),
+            Font = new Font("Segoe UI", 14F, FontStyle.Bold),
             TextAlign = ContentAlignment.MiddleLeft
         };
         pnlUst.Controls.Add(lblBilgi);
 
-        // Süre Çubuğu
+        // 2. Süre Çubuğu
+        var sureDuzen = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1
+        };
+        sureDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210));
+        sureDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
         lblSure = new Label
         {
-            Location = new Point(15, 70),
-            Size = new Size(160, 24),
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(192, 57, 43)
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            ForeColor = Color.FromArgb(192, 57, 43),
+            TextAlign = ContentAlignment.MiddleLeft
         };
-
         pbSure = new ProgressBar
         {
-            Location = new Point(180, 72),
-            Size = new Size(550, 22)
+            Dock = DockStyle.Fill,
+            Margin = new Padding(5, 7, 0, 7)
         };
+        sureDuzen.Controls.Add(lblSure, 0, 0);
+        sureDuzen.Controls.Add(pbSure, 1, 0);
 
-        // Sol: Müşteri Siparişi
+        // 3. Sipariş ve Tepsi Listeleri (Yan Yana Tam Genişlik)
+        var listeDuzen = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 2,
+            Padding = new Padding(0, 6, 0, 6)
+        };
+        listeDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        listeDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        listeDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+        listeDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
         var lblSiparisBaslik = new Label
         {
             Text = "Müşteri Siparişi (Sırayla):",
-            Location = new Point(15, 108),
-            Size = new Size(340, 24),
-            Font = new Font("Segoe UI", 10.5F, FontStyle.Bold)
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 13F, FontStyle.Bold)
+        };
+        var lblTepsiBaslik = new Label
+        {
+            Text = "Senin Tepsin:",
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 13F, FontStyle.Bold)
         };
 
         lstSiparis = new ListBox
         {
-            Location = new Point(15, 136),
-            Size = new Size(340, 145),
-            Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 4, 10, 4),
+            Font = new Font("Segoe UI", 15F, FontStyle.Bold),
             BackColor = Color.FromArgb(255, 253, 235)
         };
-
-        // Sağ: Senin Tepsin
-        var lblTepsiBaslik = new Label
-        {
-            Text = "Senin Tepsin:",
-            Location = new Point(390, 108),
-            Size = new Size(340, 24),
-            Font = new Font("Segoe UI", 10.5F, FontStyle.Bold)
-        };
-
         lstTepsi = new ListBox
         {
-            Location = new Point(390, 136),
-            Size = new Size(340, 145),
-            Font = new Font("Segoe UI", 11F),
+            Dock = DockStyle.Fill,
+            Margin = new Padding(10, 4, 0, 4),
+            Font = new Font("Segoe UI", 15F),
             BackColor = Color.White
         };
 
-        // Malzeme Butonları Grubu
+        listeDuzen.Controls.Add(lblSiparisBaslik, 0, 0);
+        listeDuzen.Controls.Add(lblTepsiBaslik, 1, 0);
+        listeDuzen.Controls.Add(lstSiparis, 0, 1);
+        listeDuzen.Controls.Add(lstTepsi, 1, 1);
+
+        // 4. Malzeme Butonları (4x2 Izgara, Tüm Genişliği Doldurur)
         var grpMalzemeler = new GroupBox
         {
             Text = "Malzemeler (Tıklayarak Tepsiye Ekle)",
-            Location = new Point(15, 292),
-            Size = new Size(715, 125),
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold)
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+            Padding = new Padding(10)
         };
+
+        var malzemeDuzen = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 4,
+            RowCount = 2
+        };
+        for (int c = 0; c < 4; c++) malzemeDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        for (int r = 0; r < 2; r++) malzemeDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
         for (int i = 0; i < _malzemeler.Length; i++)
         {
             string malzemeAdi = _malzemeler[i];
-            int sutun = i % 4;
-            int satir = i / 4;
-
             var btn = new Button
             {
                 Text = malzemeAdi,
-                Location = new Point(18 + sutun * 172, 28 + satir * 46),
-                Size = new Size(160, 38),
+                Dock = DockStyle.Fill,
+                Margin = new Padding(6),
                 BackColor = _malzemeRenkleri[i],
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btn.FlatAppearance.BorderSize = 0;
             btn.Click += (_, _) => MalzemeEkle(malzemeAdi);
-            grpMalzemeler.Controls.Add(btn);
+            malzemeDuzen.Controls.Add(btn, i % 4, i / 4);
         }
+        grpMalzemeler.Controls.Add(malzemeDuzen);
 
-        // Alt Aksiyon Butonları
-        var btnTemizle = new Button
+        // 5. Alt İşlem Butonları
+        var aksiyonDuzen = new TableLayoutPanel
         {
-            Text = "Tepsiyi Temizle",
-            Location = new Point(15, 430),
-            Size = new Size(170, 42),
-            BackColor = Color.FromArgb(127, 140, 141),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-            Cursor = Cursors.Hand
+            Dock = DockStyle.Fill,
+            ColumnCount = 3,
+            RowCount = 1,
+            Padding = new Padding(0, 6, 0, 2)
         };
-        btnTemizle.FlatAppearance.BorderSize = 0;
+        aksiyonDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        aksiyonDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        aksiyonDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+
+        var btnTemizle = AltButonOlustur("Tepsiyi Temizle", Color.FromArgb(127, 140, 141));
         btnTemizle.Click += (_, _) => TepsiyiTemizle();
 
-        var btnTeslimEt = new Button
-        {
-            Text = "SİPARİŞİ TESLİM ET",
-            Location = new Point(200, 430),
-            Size = new Size(340, 42),
-            BackColor = Color.FromArgb(39, 174, 96),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-            Cursor = Cursors.Hand
-        };
-        btnTeslimEt.FlatAppearance.BorderSize = 0;
+        var btnTeslimEt = AltButonOlustur("SİPARİŞİ TESLİM ET", Color.FromArgb(39, 174, 96));
         btnTeslimEt.Click += (_, _) => SiparisiTeslimEt();
 
-        var btnBitir = new Button
-        {
-            Text = "Oyunu Bitir",
-            Location = new Point(555, 430),
-            Size = new Size(175, 42),
-            BackColor = Color.FromArgb(192, 57, 43),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-            Cursor = Cursors.Hand
-        };
-        btnBitir.FlatAppearance.BorderSize = 0;
+        var btnBitir = AltButonOlustur("Oyunu Bitir", Color.FromArgb(192, 57, 43));
         btnBitir.Click += (_, _) => OyunuBitir();
 
+        aksiyonDuzen.Controls.Add(btnTemizle, 0, 0);
+        aksiyonDuzen.Controls.Add(btnTeslimEt, 1, 0);
+        aksiyonDuzen.Controls.Add(btnBitir, 2, 0);
+
+        // 6. Alt Mesaj
         lblMesaj = new Label
         {
             Text = "Siparişteki malzemeleri sırayla seçip teslim et!",
-            Location = new Point(15, 482),
-            Size = new Size(715, 28),
+            Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 10F, FontStyle.Italic),
+            Font = new Font("Segoe UI", 12.5F, FontStyle.Italic),
             ForeColor = Color.FromArgb(44, 62, 80)
         };
+
+        anaDuzen.Controls.Add(pnlUst, 0, 0);
+        anaDuzen.Controls.Add(sureDuzen, 0, 1);
+        anaDuzen.Controls.Add(listeDuzen, 0, 2);
+        anaDuzen.Controls.Add(grpMalzemeler, 0, 3);
+        anaDuzen.Controls.Add(aksiyonDuzen, 0, 4);
+        anaDuzen.Controls.Add(lblMesaj, 0, 5);
+
+        Controls.Add(anaDuzen);
 
         oyunTimer = new Timer { Interval = 1000 };
         oyunTimer.Tick += OyunTimer_Tick;
 
-        pnlIcerik.Controls.AddRange(new Control[]
-        {
-            pnlUst, lblSure, pbSure, lblSiparisBaslik, lstSiparis,
-            lblTepsiBaslik, lstTepsi, grpMalzemeler,
-            btnTemizle, btnTeslimEt, btnBitir, lblMesaj
-        });
-        Controls.Add(pnlIcerik);
-
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
-
-        Resize += (_, _) => Ortala();
-        Load += (_, _) => Ortala();
         FormClosing += (_, _) => oyunTimer.Stop();
 
         YeniSiparisOlustur();
         oyunTimer.Start();
     }
 
-    private void Ortala()
+    private static Button AltButonOlustur(string yazi, Color renk)
     {
-        pnlIcerik.Location = new Point(
-            Math.Max(0, (ClientSize.Width - pnlIcerik.Width) / 2),
-            Math.Max(0, (ClientSize.Height - pnlIcerik.Height) / 2));
+        var btn = new Button
+        {
+            Text = yazi,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(6, 0, 6, 0),
+            BackColor = renk,
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            Cursor = Cursors.Hand
+        };
+        btn.FlatAppearance.BorderSize = 0;
+        return btn;
     }
 
     private void UstBilgiGuncelle()
@@ -312,7 +334,6 @@ public class OyunForm : Form
             lblMesaj.ForeColor = Color.FromArgb(39, 174, 96);
             lblMesaj.Text = $"Harika! Doğru sipariş (+{kazanilan} puan).";
 
-            // Seviye 1'den Seviye 2'ye otomatik geçiş
             if (_seviye == 1 && _puan >= 50)
             {
                 _seviye = 2;

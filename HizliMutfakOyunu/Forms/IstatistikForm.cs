@@ -5,7 +5,7 @@ using HizliMutfakOyunu.Services;
 namespace HizliMutfakOyunu;
 
 /// <summary>
-/// Kullanıcının geçmiş skorlarını Chart grafiği ile gösteren ve liderlik tablosunu sunan form.
+/// Kullanıcının geçmiş skorlarını Chart grafiği ile gösteren ve liderlik tablosunu sunan tam ekran form.
 /// </summary>
 public class IstatistikForm : Form
 {
@@ -18,51 +18,54 @@ public class IstatistikForm : Form
         _kullaniciSkorlari = Veritabani.KullaniciSkorlariniGetir(_kullanici.Id);
 
         Text = $"İstatistikler & Grafik - {_kullanici.KullaniciAdi}";
-        Size = new Size(900, 650);
+        Size = new Size(1024, 700);
         WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterParent;
-        BackColor = Color.FromArgb(245, 238, 228);
-        Font = new Font("Segoe UI", 10F);
+        BackColor = Color.FromArgb(250, 246, 240);
+        Font = new Font("Segoe UI", 12F);
 
-        var pnlIcerik = new Panel
+        var anaDuzen = new TableLayoutPanel
         {
-            Size = new Size(765, 520),
-            BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
+            Dock = DockStyle.Fill,
+            Padding = new Padding(25, 18, 25, 18),
+            RowCount = 2,
+            ColumnCount = 1
         };
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        anaDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
 
-        var tabControl = new TabControl
-        {
-            Location = new Point(15, 15),
-            Size = new Size(735, 445)
-        };
+        var tabControl = new TabControl { Dock = DockStyle.Fill };
 
-        // Sekme 1: Grafik ve Kişisel Geçmiş
         var tabGrafik = new TabPage("Puan Grafiğim (Chart)");
-        var chart = GrafikOlustur();
-        tabGrafik.Controls.Add(chart);
+        tabGrafik.Controls.Add(GrafikOlustur());
 
-        // Sekme 2: Liderlik Tablosu
         var tabLiderlik = new TabPage("Genel Liderlik Tablosu");
-        var dgvLiderlik = TabloOlustur(Veritabani.LiderlikTablosuGetir());
-        tabLiderlik.Controls.Add(dgvLiderlik);
+        tabLiderlik.Controls.Add(TabloOlustur(Veritabani.LiderlikTablosuGetir()));
 
-        // Sekme 3: Kişisel Skor Geçmişi Tablosu
         var tabGecmis = new TabPage("Oyun Geçmişim");
-        var dgvGecmis = TabloOlustur(_kullaniciSkorlari);
-        tabGecmis.Controls.Add(dgvGecmis);
+        tabGecmis.Controls.Add(TabloOlustur(_kullaniciSkorlari));
 
         tabControl.TabPages.AddRange(new[] { tabGrafik, tabLiderlik, tabGecmis });
+
+        var altDuzen = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = new Padding(0, 8, 0, 0)
+        };
+        altDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        altDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
         var btnCsvKaydet = new Button
         {
             Text = "Skorlarımı CSV Olarak Kaydet",
-            Location = new Point(15, 470),
-            Size = new Size(250, 38),
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 0, 10, 0),
             BackColor = Color.FromArgb(41, 128, 185),
             ForeColor = Color.White,
             FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+            Font = new Font("Segoe UI", 12F, FontStyle.Bold),
             Cursor = Cursors.Hand
         };
         btnCsvKaydet.FlatAppearance.BorderSize = 0;
@@ -71,32 +74,24 @@ public class IstatistikForm : Form
         var btnKapat = new Button
         {
             Text = "Kapat",
-            Location = new Point(620, 470),
-            Size = new Size(130, 38),
+            Dock = DockStyle.Fill,
+            Margin = new Padding(10, 0, 0, 0),
             BackColor = Color.FromArgb(127, 140, 141),
             ForeColor = Color.White,
             FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+            Font = new Font("Segoe UI", 12F, FontStyle.Bold),
             Cursor = Cursors.Hand
         };
         btnKapat.FlatAppearance.BorderSize = 0;
         btnKapat.Click += (_, _) => Close();
 
-        pnlIcerik.Controls.AddRange(new Control[] { tabControl, btnCsvKaydet, btnKapat });
-        Controls.Add(pnlIcerik);
+        altDuzen.Controls.Add(btnCsvKaydet, 0, 0);
+        altDuzen.Controls.Add(btnKapat, 1, 0);
 
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
+        anaDuzen.Controls.Add(tabControl, 0, 0);
+        anaDuzen.Controls.Add(altDuzen, 0, 1);
 
-        void Ortala()
-        {
-            pnlIcerik.Location = new Point(
-                Math.Max(0, (ClientSize.Width - pnlIcerik.Width) / 2),
-                Math.Max(0, (ClientSize.Height - pnlIcerik.Height) / 2));
-        }
-
-        Resize += (_, _) => Ortala();
-        Load += (_, _) => Ortala();
+        Controls.Add(anaDuzen);
     }
 
     private Chart GrafikOlustur()
@@ -118,7 +113,7 @@ public class IstatistikForm : Form
 
         chart.Legends.Add(new Legend("Aciklama") { Docking = Docking.Top });
         chart.Titles.Add(new Title($"{_kullanici.KullaniciAdi} - Oyun Performans Grafiği",
-            Docking.Top, new Font("Segoe UI", 12F, FontStyle.Bold), Color.FromArgb(44, 62, 80)));
+            Docking.Top, new Font("Segoe UI", 15F, FontStyle.Bold), Color.FromArgb(44, 62, 80)));
 
         var seriPuan = new Series("Puan")
         {
@@ -165,7 +160,8 @@ public class IstatistikForm : Form
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
             SelectionMode = DataGridViewSelectionMode.FullRowSelect,
             BackgroundColor = Color.White,
-            RowHeadersVisible = false
+            RowHeadersVisible = false,
+            Font = new Font("Segoe UI", 11F)
         };
 
         dgv.DataSource = skorlar.Select((s, index) => new

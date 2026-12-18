@@ -4,13 +4,11 @@ using HizliMutfakOyunu.Services;
 namespace HizliMutfakOyunu;
 
 /// <summary>
-/// Menü çubuğu, seviye seçimi ve diğer formlara geçişi sağlayan ana menü formu.
+/// Menü çubuğu, seviye seçimi ve diğer formlara geçişi sağlayan tam ekran ana menü formu.
 /// </summary>
 public class AnaMenuForm : Form
 {
     private readonly Kullanici _aktifKullanici;
-    private readonly Panel pnlIcerik;
-    private readonly MenuStrip menuStrip;
     private readonly RadioButton rbSeviye1;
     private readonly RadioButton rbSeviye2;
     private readonly Label lblOzet;
@@ -20,14 +18,14 @@ public class AnaMenuForm : Form
         _aktifKullanici = kullanici;
 
         Text = $"Hızlı Mutfak - Ana Menü ({_aktifKullanici.KullaniciAdi})";
-        Size = new Size(900, 650);
+        Size = new Size(1024, 700);
         WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(245, 238, 228);
-        Font = new Font("Segoe UI", 10F);
+        BackColor = Color.FromArgb(250, 246, 240);
+        Font = new Font("Segoe UI", 12F);
 
         // 1. Menü Çubuğu (MenuStrip)
-        menuStrip = new MenuStrip();
+        var menuStrip = new MenuStrip { Font = new Font("Segoe UI", 11F) };
 
         var oyunMenu = new ToolStripMenuItem("Oyun");
         var mnuSeviye1 = new ToolStripMenuItem("Seviye 1 (Çırak) Başlat");
@@ -50,7 +48,12 @@ public class AnaMenuForm : Form
 
         var gorunumMenu = new ToolStripMenuItem("Görünüm");
         var mnuTamEkran = new ToolStripMenuItem("Tam Ekran / Pencere Modu");
-        mnuTamEkran.Click += (_, _) => TamEkranDegistir();
+        mnuTamEkran.Click += (_, _) =>
+        {
+            WindowState = WindowState == FormWindowState.Maximized
+                ? FormWindowState.Normal
+                : FormWindowState.Maximized;
+        };
         gorunumMenu.DropDownItems.Add(mnuTamEkran);
 
         var yardimMenu = new ToolStripMenuItem("Yardım");
@@ -61,144 +64,141 @@ public class AnaMenuForm : Form
         menuStrip.Items.AddRange(new ToolStripItem[] { oyunMenu, raporMenu, gorunumMenu, yardimMenu });
         MainMenuStrip = menuStrip;
 
-        // İçerik Kartı
-        pnlIcerik = new Panel
+        // Tüm ekranı dolduran düzen tablosu
+        var duzen = new TableLayoutPanel
         {
-            Size = new Size(545, 390),
-            BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
+            Dock = DockStyle.Fill,
+            Padding = new Padding(40, 25, 40, 35),
+            RowCount = 4,
+            ColumnCount = 1
         };
+        duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 95));
+        duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+        duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+        duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 30));
 
-        // 2. Karşılama ve Özet Bilgisi
+        // Üst Başlık Paneli
+        var pnlBaslik = new Panel { Dock = DockStyle.Fill };
         var lblHosgeldin = new Label
         {
             Text = $"Hoş Geldin, Şef {_aktifKullanici.KullaniciAdi}!",
-            Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+            Font = new Font("Segoe UI", 22F, FontStyle.Bold),
             ForeColor = Color.FromArgb(44, 62, 80),
-            Location = new Point(30, 22),
-            Size = new Size(485, 36)
+            Dock = DockStyle.Top,
+            Height = 48
         };
-
         lblOzet = new Label
         {
-            Location = new Point(30, 62),
-            Size = new Size(485, 26),
+            Dock = DockStyle.Top,
+            Height = 34,
+            Font = new Font("Segoe UI", 12.5F),
             ForeColor = Color.FromArgb(100, 100, 100)
         };
+        pnlBaslik.Controls.AddRange(new Control[] { lblOzet, lblHosgeldin });
 
-        // 3. Seviye Seçim Kutusu
+        // Seviye Seçim Kutusu
         var grpSeviye = new GroupBox
         {
             Text = "Başlangıç Seviyesi Seçin",
-            Location = new Point(30, 100),
-            Size = new Size(485, 110),
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold)
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+            Padding = new Padding(20)
         };
+
+        var seviyeDuzen = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            RowCount = 2,
+            ColumnCount = 1
+        };
+        seviyeDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        seviyeDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
         rbSeviye1 = new RadioButton
         {
             Text = "Seviye 1 - Çırak (3 malzemeli sipariş, 15 sn süre, +10 puan)",
-            Location = new Point(18, 32),
-            Size = new Size(455, 28),
+            Dock = DockStyle.Fill,
             Checked = true,
-            Font = new Font("Segoe UI", 9.5F)
+            Font = new Font("Segoe UI", 12.5F)
         };
 
         rbSeviye2 = new RadioButton
         {
             Text = "Seviye 2 - Usta Şef (5 malzemeli sipariş, 12 sn süre, +20 puan)",
-            Location = new Point(18, 66),
-            Size = new Size(455, 28),
-            Font = new Font("Segoe UI", 9.5F)
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 12.5F)
         };
 
-        grpSeviye.Controls.AddRange(new Control[] { rbSeviye1, rbSeviye2 });
+        seviyeDuzen.Controls.Add(rbSeviye1, 0, 0);
+        seviyeDuzen.Controls.Add(rbSeviye2, 0, 1);
+        grpSeviye.Controls.Add(seviyeDuzen);
 
-        // 4. Ana Butonlar
-        var btnOyna = new Button
+        // Büyük Butonlar (Üst Sıra)
+        var butonSatir1 = new TableLayoutPanel
         {
-            Text = "OYUNA BAŞLA",
-            Location = new Point(30, 232),
-            Size = new Size(235, 52),
-            BackColor = Color.FromArgb(39, 174, 96),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-            Cursor = Cursors.Hand
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = new Padding(0, 10, 0, 5)
         };
-        btnOyna.FlatAppearance.BorderSize = 0;
+        butonSatir1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        butonSatir1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+        var btnOyna = ButonOlustur("OYUNA BAŞLA", Color.FromArgb(39, 174, 96), 16F);
         btnOyna.Click += (_, _) => OyunuBaslat(rbSeviye1.Checked ? 1 : 2);
 
-        var btnIstatistik = new Button
-        {
-            Text = "İstatistik & Grafik",
-            Location = new Point(280, 232),
-            Size = new Size(235, 52),
-            BackColor = Color.FromArgb(41, 128, 185),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-            Cursor = Cursors.Hand
-        };
-        btnIstatistik.FlatAppearance.BorderSize = 0;
+        var btnIstatistik = ButonOlustur("İstatistik & Grafik", Color.FromArgb(41, 128, 185), 14F);
         btnIstatistik.Click += (_, _) => IstatistikAc();
 
-        var btnKurallar = new Button
+        butonSatir1.Controls.Add(btnOyna, 0, 0);
+        butonSatir1.Controls.Add(btnIstatistik, 1, 0);
+
+        // Alt Butonlar (Alt Sıra)
+        var butonSatir2 = new TableLayoutPanel
         {
-            Text = "Oyun Kuralları",
-            Location = new Point(30, 298),
-            Size = new Size(235, 36),
-            BackColor = Color.FromArgb(230, 126, 34),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Cursor = Cursors.Hand
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = new Padding(0, 5, 0, 0)
         };
-        btnKurallar.FlatAppearance.BorderSize = 0;
+        butonSatir2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        butonSatir2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+        var btnKurallar = ButonOlustur("Oyun Kuralları", Color.FromArgb(230, 126, 34), 13F);
         btnKurallar.Click += (_, _) => KurallariAc();
 
-        var btnCikis = new Button
-        {
-            Text = "Çıkış Yap",
-            Location = new Point(280, 298),
-            Size = new Size(235, 36),
-            BackColor = Color.FromArgb(192, 57, 43),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Cursor = Cursors.Hand
-        };
-        btnCikis.FlatAppearance.BorderSize = 0;
+        var btnCikis = ButonOlustur("Çıkış Yap", Color.FromArgb(192, 57, 43), 13F);
         btnCikis.Click += (_, _) => Close();
 
-        pnlIcerik.Controls.AddRange(new Control[]
-        {
-            lblHosgeldin, lblOzet, grpSeviye,
-            btnOyna, btnIstatistik, btnKurallar, btnCikis
-        });
+        butonSatir2.Controls.Add(btnKurallar, 0, 0);
+        butonSatir2.Controls.Add(btnCikis, 1, 0);
 
-        Controls.AddRange(new Control[] { menuStrip, pnlIcerik });
+        duzen.Controls.Add(pnlBaslik, 0, 0);
+        duzen.Controls.Add(grpSeviye, 0, 1);
+        duzen.Controls.Add(butonSatir1, 0, 2);
+        duzen.Controls.Add(butonSatir2, 0, 3);
 
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
-
-        Resize += (_, _) => Ortala();
-        Load += (_, _) => Ortala();
+        Controls.Add(duzen);
+        Controls.Add(menuStrip);
 
         OzetGuncelle();
     }
 
-    private void Ortala()
+    private static Button ButonOlustur(string yazi, Color renk, float fontBoyutu)
     {
-        int ustBosluk = menuStrip.Height;
-        pnlIcerik.Location = new Point(
-            Math.Max(0, (ClientSize.Width - pnlIcerik.Width) / 2),
-            Math.Max(ustBosluk, ustBosluk + (ClientSize.Height - ustBosluk - pnlIcerik.Height) / 2));
-    }
-
-    private void TamEkranDegistir()
-    {
-        WindowState = WindowState == FormWindowState.Maximized
-            ? FormWindowState.Normal
-            : FormWindowState.Maximized;
+        var btn = new Button
+        {
+            Text = yazi,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(8),
+            BackColor = renk,
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", fontBoyutu, FontStyle.Bold),
+            Cursor = Cursors.Hand
+        };
+        btn.FlatAppearance.BorderSize = 0;
+        return btn;
     }
 
     private void OzetGuncelle()
@@ -210,7 +210,6 @@ public class AnaMenuForm : Form
 
     private void OyunuBaslat(int seviye)
     {
-        // Seçilen seviye ve kullanıcı bilgisini OyunForm'a gönderiyoruz.
         using var oyunForm = new OyunForm(_aktifKullanici, seviye);
         Hide();
         oyunForm.ShowDialog();
