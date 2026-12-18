@@ -9,6 +9,8 @@ namespace HizliMutfakOyunu;
 public class AnaMenuForm : Form
 {
     private readonly Kullanici _aktifKullanici;
+    private readonly Panel pnlIcerik;
+    private readonly MenuStrip menuStrip;
     private readonly RadioButton rbSeviye1;
     private readonly RadioButton rbSeviye2;
     private readonly Label lblOzet;
@@ -18,15 +20,14 @@ public class AnaMenuForm : Form
         _aktifKullanici = kullanici;
 
         Text = $"Hızlı Mutfak - Ana Menü ({_aktifKullanici.KullaniciAdi})";
-        Size = new Size(560, 420);
+        Size = new Size(900, 650);
+        WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterScreen;
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
-        BackColor = Color.FromArgb(250, 246, 240);
+        BackColor = Color.FromArgb(245, 238, 228);
         Font = new Font("Segoe UI", 10F);
 
         // 1. Menü Çubuğu (MenuStrip)
-        var menuStrip = new MenuStrip();
+        menuStrip = new MenuStrip();
 
         var oyunMenu = new ToolStripMenuItem("Oyun");
         var mnuSeviye1 = new ToolStripMenuItem("Seviye 1 (Çırak) Başlat");
@@ -47,13 +48,26 @@ public class AnaMenuForm : Form
         mnuCsvAktar.Click += (_, _) => SkorlariCsvAktar();
         raporMenu.DropDownItems.AddRange(new ToolStripItem[] { mnuIstatistik, mnuCsvAktar });
 
+        var gorunumMenu = new ToolStripMenuItem("Görünüm");
+        var mnuTamEkran = new ToolStripMenuItem("Tam Ekran / Pencere Modu");
+        mnuTamEkran.Click += (_, _) => TamEkranDegistir();
+        gorunumMenu.DropDownItems.Add(mnuTamEkran);
+
         var yardimMenu = new ToolStripMenuItem("Yardım");
         var mnuKurallar = new ToolStripMenuItem("Nasıl Oynanır? (Kurallar)");
         mnuKurallar.Click += (_, _) => KurallariAc();
         yardimMenu.DropDownItems.Add(mnuKurallar);
 
-        menuStrip.Items.AddRange(new ToolStripItem[] { oyunMenu, raporMenu, yardimMenu });
+        menuStrip.Items.AddRange(new ToolStripItem[] { oyunMenu, raporMenu, gorunumMenu, yardimMenu });
         MainMenuStrip = menuStrip;
+
+        // İçerik Kartı
+        pnlIcerik = new Panel
+        {
+            Size = new Size(545, 390),
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle
+        };
 
         // 2. Karşılama ve Özet Bilgisi
         var lblHosgeldin = new Label
@@ -61,14 +75,14 @@ public class AnaMenuForm : Form
             Text = $"Hoş Geldin, Şef {_aktifKullanici.KullaniciAdi}!",
             Font = new Font("Segoe UI", 16F, FontStyle.Bold),
             ForeColor = Color.FromArgb(44, 62, 80),
-            Location = new Point(30, 45),
-            Size = new Size(490, 36)
+            Location = new Point(30, 22),
+            Size = new Size(485, 36)
         };
 
         lblOzet = new Label
         {
-            Location = new Point(30, 85),
-            Size = new Size(490, 26),
+            Location = new Point(30, 62),
+            Size = new Size(485, 26),
             ForeColor = Color.FromArgb(100, 100, 100)
         };
 
@@ -76,7 +90,7 @@ public class AnaMenuForm : Form
         var grpSeviye = new GroupBox
         {
             Text = "Başlangıç Seviyesi Seçin",
-            Location = new Point(30, 125),
+            Location = new Point(30, 100),
             Size = new Size(485, 110),
             Font = new Font("Segoe UI", 10F, FontStyle.Bold)
         };
@@ -104,7 +118,7 @@ public class AnaMenuForm : Form
         var btnOyna = new Button
         {
             Text = "OYUNA BAŞLA",
-            Location = new Point(30, 258),
+            Location = new Point(30, 232),
             Size = new Size(235, 52),
             BackColor = Color.FromArgb(39, 174, 96),
             ForeColor = Color.White,
@@ -118,7 +132,7 @@ public class AnaMenuForm : Form
         var btnIstatistik = new Button
         {
             Text = "İstatistik & Grafik",
-            Location = new Point(280, 258),
+            Location = new Point(280, 232),
             Size = new Size(235, 52),
             BackColor = Color.FromArgb(41, 128, 185),
             ForeColor = Color.White,
@@ -132,7 +146,7 @@ public class AnaMenuForm : Form
         var btnKurallar = new Button
         {
             Text = "Oyun Kuralları",
-            Location = new Point(30, 324),
+            Location = new Point(30, 298),
             Size = new Size(235, 36),
             BackColor = Color.FromArgb(230, 126, 34),
             ForeColor = Color.White,
@@ -145,7 +159,7 @@ public class AnaMenuForm : Form
         var btnCikis = new Button
         {
             Text = "Çıkış Yap",
-            Location = new Point(280, 324),
+            Location = new Point(280, 298),
             Size = new Size(235, 36),
             BackColor = Color.FromArgb(192, 57, 43),
             ForeColor = Color.White,
@@ -155,16 +169,36 @@ public class AnaMenuForm : Form
         btnCikis.FlatAppearance.BorderSize = 0;
         btnCikis.Click += (_, _) => Close();
 
-        Controls.AddRange(new Control[]
+        pnlIcerik.Controls.AddRange(new Control[]
         {
-            menuStrip, lblHosgeldin, lblOzet, grpSeviye,
+            lblHosgeldin, lblOzet, grpSeviye,
             btnOyna, btnIstatistik, btnKurallar, btnCikis
         });
+
+        Controls.AddRange(new Control[] { menuStrip, pnlIcerik });
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
 
+        Resize += (_, _) => Ortala();
+        Load += (_, _) => Ortala();
+
         OzetGuncelle();
+    }
+
+    private void Ortala()
+    {
+        int ustBosluk = menuStrip.Height;
+        pnlIcerik.Location = new Point(
+            Math.Max(0, (ClientSize.Width - pnlIcerik.Width) / 2),
+            Math.Max(ustBosluk, ustBosluk + (ClientSize.Height - ustBosluk - pnlIcerik.Height) / 2));
+    }
+
+    private void TamEkranDegistir()
+    {
+        WindowState = WindowState == FormWindowState.Maximized
+            ? FormWindowState.Normal
+            : FormWindowState.Maximized;
     }
 
     private void OzetGuncelle()

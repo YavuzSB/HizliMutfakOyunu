@@ -43,6 +43,7 @@ public class OyunForm : Form
     private readonly List<string> _hazirlananTepsi = new();
     private readonly List<string> _siparisGecmisi = new();
 
+    private readonly Panel pnlIcerik;
     private readonly Label lblBilgi;
     private readonly Label lblSure;
     private readonly Label lblMesaj;
@@ -57,12 +58,18 @@ public class OyunForm : Form
         _seviye = baslangicSeviyesi;
 
         Text = "Hızlı Mutfak - Mutfak Tezgahı";
-        Size = new Size(760, 560);
+        Size = new Size(900, 650);
+        WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterScreen;
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
-        BackColor = Color.FromArgb(250, 246, 240);
+        BackColor = Color.FromArgb(245, 238, 228);
         Font = new Font("Segoe UI", 10F);
+
+        pnlIcerik = new Panel
+        {
+            Size = new Size(745, 520),
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle
+        };
 
         // Üst Durum Paneli
         var pnlUst = new Panel
@@ -218,20 +225,30 @@ public class OyunForm : Form
         oyunTimer = new Timer { Interval = 1000 };
         oyunTimer.Tick += OyunTimer_Tick;
 
-        Controls.AddRange(new Control[]
+        pnlIcerik.Controls.AddRange(new Control[]
         {
             pnlUst, lblSure, pbSure, lblSiparisBaslik, lstSiparis,
             lblTepsiBaslik, lstTepsi, grpMalzemeler,
             btnTemizle, btnTeslimEt, btnBitir, lblMesaj
         });
+        Controls.Add(pnlIcerik);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
 
+        Resize += (_, _) => Ortala();
+        Load += (_, _) => Ortala();
         FormClosing += (_, _) => oyunTimer.Stop();
 
         YeniSiparisOlustur();
         oyunTimer.Start();
+    }
+
+    private void Ortala()
+    {
+        pnlIcerik.Location = new Point(
+            Math.Max(0, (ClientSize.Width - pnlIcerik.Width) / 2),
+            Math.Max(0, (ClientSize.Height - pnlIcerik.Height) / 2));
     }
 
     private void UstBilgiGuncelle()
