@@ -6,7 +6,7 @@ using HizliMutfakOyunu.Models;
 namespace HizliMutfakOyunu.Services;
 
 /// <summary>
-/// SQLite veritabanı bağlantı ve sorgu işlemlerini yöneten sınıf.
+/// SQLite veritabanı işlemlerini yöneten sınıf.
 /// </summary>
 public static class Veritabani
 {
@@ -15,9 +15,6 @@ public static class Veritabani
 
     private static string BaglantiCumlesi => $"Data Source={DbYolu}";
 
-    /// <summary>
-    /// Uygulama açılışında gerekli tabloları yoksa oluşturur.
-    /// </summary>
     public static void TablolariOlustur()
     {
         using var baglanti = new SqliteConnection(BaglantiCumlesi);
@@ -46,18 +43,12 @@ public static class Veritabani
         komut.ExecuteNonQuery();
     }
 
-    /// <summary>
-    /// Şifreyi veritabanında açık metin tutmamak için SHA256 ile özetler.
-    /// </summary>
     private static string SifreOzetle(string sifre)
     {
         byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(sifre));
         return Convert.ToHexString(bytes);
     }
 
-    /// <summary>
-    /// Yeni kullanıcı kaydı yapar. Kullanıcı adı zaten varsa false döner.
-    /// </summary>
     public static bool KayitOl(string kullaniciAdi, string sifre, out string mesaj)
     {
         kullaniciAdi = kullaniciAdi.Trim();
@@ -70,23 +61,17 @@ public static class Veritabani
         using var baglanti = new SqliteConnection(BaglantiCumlesi);
         baglanti.Open();
 
-        using (var kontrol = baglanti.CreateCommand())
+        using var kontrol = baglanti.CreateCommand();
+        kontrol.CommandText = "SELECT COUNT(*) FROM Kullanicilar WHERE KullaniciAdi = @ad";
+        kontrol.Parameters.AddWithValue("@ad", kullaniciAdi);
+        if ((long)(kontrol.ExecuteScalar() ?? 0L) > 0)
         {
-            kontrol.CommandText = "SELECT COUNT(*) FROM Kullanicilar WHERE KullaniciAdi = @ad";
-            kontrol.Parameters.AddWithValue("@ad", kullaniciAdi);
-            long mevcut = (long)(kontrol.ExecuteScalar() ?? 0L);
-            if (mevcut > 0)
-            {
-                mesaj = "Bu kullanıcı adı zaten kayıtlı.";
-                return false;
-            }
+            mesaj = "Bu kullanıcı adı zaten kayıtlı.";
+            return false;
         }
 
         using var ekle = baglanti.CreateCommand();
-        ekle.CommandText = """
-            INSERT INTO Kullanicilar (KullaniciAdi, SifreHash, KayitTarihi)
-            VALUES (@ad, @sifre, @tarih)
-            """;
+        ekle.CommandText = "INSERT INTO Kullanicilar (KullaniciAdi, SifreHash, KayitTarihi) VALUES (@ad, @sifre, @tarih)";
         ekle.Parameters.AddWithValue("@ad", kullaniciAdi);
         ekle.Parameters.AddWithValue("@sifre", SifreOzetle(sifre));
         ekle.Parameters.AddWithValue("@tarih", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
@@ -96,40 +81,27 @@ public static class Veritabani
         return true;
     }
 
-    /// <summary>
-    /// Kullanıcı adı ve şifreyi doğrular; başarılıysa Kullanici nesnesi döner.
-    /// </summary>
     public static Kullanici? GirisYap(string kullaniciAdi, string sifre)
     {
         using var baglanti = new SqliteConnection(BaglantiCumlesi);
         baglanti.Open();
 
         using var komut = baglanti.CreateCommand();
-        komut.CommandText = """
-            SELECT Id, KullaniciAdi, KayitTarihi
-            FROM Kullanicilar
-            WHERE KullaniciAdi = @ad AND SifreHash = @sifre
-            """;
+        komut.CommandText = "SELECT Id, KullaniciAdi, KayitTarihi FROM Kullanicilar WHERE KullaniciAdi = @ad AND SifreHash = @sifre";
         komut.Parameters.AddWithValue("@ad", kullaniciAdi.Trim());
         komut.Parameters.AddWithValue("@sifre", SifreOzetle(sifre));
 
         using var okuyucu = komut.ExecuteReader();
-        if (okuyucu.Read())
-        {
-            return new Kullanici
-            {
-                Id = okuyucu.GetInt32(0),
-                KullaniciAdi = okuyucu.GetString(1),
-                KayitTarihi = okuyucu.GetString(2)
-            };
-        }
+        if (!okuyucu.Read()) return null;
 
-        return null;
+        return new Kullanici
+        {
+            Id = okuyucu.GetInt32(0),
+            KullaniciAdi = okuyucu.GetString(1),
+            KayitTarihi = okuyucu.GetString(2)
+        };
     }
 
-    /// <summary>
-    /// Tamamlanan oyunun sonucunu veritabanına kaydeder.
-    /// </summary>
     public static void SkorKaydet(int kullaniciId, int seviye, int puan, int dogru, int yanlis)
     {
         using var baglanti = new SqliteConnection(BaglantiCumlesi);
@@ -149,24 +121,27 @@ public static class Veritabani
         komut.ExecuteNonQuery();
     }
 
-    /// <summary>
-    /// Belirli bir kullanıcının tüm oyun skorlarını getirir.
-    /// </summary>
-    public static List<OyunSkoru> KullaniciSkorlariniGetir(int kullaniciId)
+    public static List<OyunSkoru> KullaniciSkorlariniGetir(int kullaniciId) =>
+        SkorListesiGetir("WHERE s.KullaniciId = @uid ORDER BY s.Id ASC", kullaniciId);
+
+    public static List<OyunSkoru> LiderlikTablosuGetir() =>
+        SkorListesiGetir("ORDER BY s.Puan DESC, s.DogruSayisi DESC LIMIT 20", null);
+
+    private static List<OyunSkoru> SkorListesiGetir(string kosulVeSira, int? kullaniciId)
     {
         var liste = new List<OyunSkoru>();
         using var baglanti = new SqliteConnection(BaglantiCumlesi);
         baglanti.Open();
 
         using var komut = baglanti.CreateCommand();
-        komut.CommandText = """
+        komut.CommandText = $"""
             SELECT s.Id, s.KullaniciId, k.KullaniciAdi, s.Seviye, s.Puan, s.DogruSayisi, s.YanlisSayisi, s.Tarih
             FROM OyunSkorlari s
             INNER JOIN Kullanicilar k ON k.Id = s.KullaniciId
-            WHERE s.KullaniciId = @uid
-            ORDER BY s.Id ASC
+            {kosulVeSira}
             """;
-        komut.Parameters.AddWithValue("@uid", kullaniciId);
+        if (kullaniciId.HasValue)
+            komut.Parameters.AddWithValue("@uid", kullaniciId.Value);
 
         using var okuyucu = komut.ExecuteReader();
         while (okuyucu.Read())
@@ -183,44 +158,6 @@ public static class Veritabani
                 Tarih = okuyucu.GetString(7)
             });
         }
-
-        return liste;
-    }
-
-    /// <summary>
-    /// Tüm oyuncuların en yüksek skorlarını sıralı şekilde getirir.
-    /// </summary>
-    public static List<OyunSkoru> LiderlikTablosuGetir()
-    {
-        var liste = new List<OyunSkoru>();
-        using var baglanti = new SqliteConnection(BaglantiCumlesi);
-        baglanti.Open();
-
-        using var komut = baglanti.CreateCommand();
-        komut.CommandText = """
-            SELECT s.Id, s.KullaniciId, k.KullaniciAdi, s.Seviye, s.Puan, s.DogruSayisi, s.YanlisSayisi, s.Tarih
-            FROM OyunSkorlari s
-            INNER JOIN Kullanicilar k ON k.Id = s.KullaniciId
-            ORDER BY s.Puan DESC, s.DogruSayisi DESC
-            LIMIT 20
-            """;
-
-        using var okuyucu = komut.ExecuteReader();
-        while (okuyucu.Read())
-        {
-            liste.Add(new OyunSkoru
-            {
-                Id = okuyucu.GetInt32(0),
-                KullaniciId = okuyucu.GetInt32(1),
-                KullaniciAdi = okuyucu.GetString(2),
-                Seviye = okuyucu.GetInt32(3),
-                Puan = okuyucu.GetInt32(4),
-                DogruSayisi = okuyucu.GetInt32(5),
-                YanlisSayisi = okuyucu.GetInt32(6),
-                Tarih = okuyucu.GetString(7)
-            });
-        }
-
         return liste;
     }
 }
