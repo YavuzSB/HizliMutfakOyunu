@@ -161,6 +161,9 @@ public class AnaMenuForm : Form
             btnOyna, btnIstatistik, btnKurallar, btnCikis
         });
 
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+
         OzetGuncelle();
     }
 

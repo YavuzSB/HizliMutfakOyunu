@@ -52,5 +52,8 @@ public class HakkimdaForm : Form
         btnTamam.Click += (_, _) => Close();
 
         Controls.AddRange(new Control[] { lblBaslik, txtKurallar, btnTamam });
+
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
     }
 }

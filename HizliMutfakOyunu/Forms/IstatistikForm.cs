@@ -77,6 +77,9 @@ public class IstatistikForm : Form
         btnKapat.Click += (_, _) => Close();
 
         Controls.AddRange(new Control[] { tabControl, btnCsvKaydet, btnKapat });
+
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
     }
 
     private Chart GrafikOlustur()

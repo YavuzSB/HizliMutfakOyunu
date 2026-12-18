@@ -225,6 +225,9 @@ public class OyunForm : Form
             btnTemizle, btnTeslimEt, btnBitir, lblMesaj
         });
 
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+
         FormClosing += (_, _) => oyunTimer.Stop();
 
         YeniSiparisOlustur();

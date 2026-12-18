@@ -105,6 +105,9 @@ public class GirisForm : Form
         {
             lblBaslik, lblAd, txtKullaniciAdi, lblSifre, txtSifre, btnGiris, btnKayit, lblDurum
         });
+
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
     }
 
     private void BtnGiris_Click(object? sender, EventArgs e)
