@@ -3,9 +3,6 @@ using HizliMutfakOyunu.Services;
 
 namespace HizliMutfakOyunu;
 
-/// <summary>
-/// Kullanıcı giriş ve kayıt işlemlerinin yapıldığı başlangıç formu.
-/// </summary>
 public class GirisForm : Form
 {
     private readonly TextBox txtKullaniciAdi;

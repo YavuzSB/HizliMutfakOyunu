@@ -3,9 +3,6 @@ using HizliMutfakOyunu.Services;
 
 namespace HizliMutfakOyunu;
 
-/// <summary>
-/// Menü çubuğu, seviye seçimi ve diğer formlara geçişi sağlayan ana menü formu.
-/// </summary>
 public class AnaMenuForm : Form
 {
     private readonly Kullanici _kullanici;
@@ -69,7 +66,7 @@ public class AnaMenuForm : Form
 
         var altButonlar = IkiSutunPanel();
         var btnKurallar = ArayuzYardimcisi.DoluButon("Oyun Kuralları", Color.FromArgb(230, 126, 34));
-        btnKurallar.Click += (_, _) => new HakkimdaForm().ShowDialog();
+        btnKurallar.Click += (_, _) => MessageBox.Show(DosyaYardimcisi.KurallariOku(), "Nasıl Oynanır?");
         var btnCikis = ArayuzYardimcisi.DoluButon("Çıkış Yap", Color.FromArgb(192, 57, 43));
         btnCikis.Click += (_, _) => Close();
         altButonlar.Controls.Add(btnKurallar, 0, 0);
@@ -104,7 +101,7 @@ public class AnaMenuForm : Form
             WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized);
 
         var yardimMenu = new ToolStripMenuItem("Yardım");
-        yardimMenu.DropDownItems.Add("Nasıl Oynanır?", null, (_, _) => new HakkimdaForm().ShowDialog());
+        yardimMenu.DropDownItems.Add("Nasıl Oynanır?", null, (_, _) => MessageBox.Show(DosyaYardimcisi.KurallariOku(), "Nasıl Oynanır?"));
 
         menu.Items.AddRange(new ToolStripItem[] { oyunMenu, raporMenu, gorunumMenu, yardimMenu });
         return menu;

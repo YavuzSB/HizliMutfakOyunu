@@ -4,9 +4,6 @@ using HizliMutfakOyunu.Services;
 
 namespace HizliMutfakOyunu;
 
-/// <summary>
-/// Geçmiş skorları Chart grafiği ve liderlik tablosu ile gösteren form.
-/// </summary>
 public class IstatistikForm : Form
 {
     private readonly Kullanici _kullanici;

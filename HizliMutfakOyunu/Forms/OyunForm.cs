@@ -4,9 +4,6 @@ using Timer = System.Windows.Forms.Timer;
 
 namespace HizliMutfakOyunu;
 
-/// <summary>
-/// Sipariş hazırlama oyununun oynandığı ana oyun formu.
-/// </summary>
 public class OyunForm : Form
 {
     private readonly Kullanici _kullanici;
