@@ -12,46 +12,6 @@ public static class DosyaYardimcisi
         AppDomain.CurrentDomain.BaseDirectory, "kurallar.txt");
 
     /// <summary>
-    /// Oyun sonunda oluşan sipariş özetini ve fişi .txt dosyasına kaydeder.
-    /// </summary>
-    public static void SiparisFisiKaydet(
-        string dosyaYolu,
-        string kullaniciAdi,
-        int seviye,
-        int puan,
-        int dogru,
-        int yanlis,
-        List<string> siparisGecmisi)
-    {
-        var sb = new StringBuilder();
-        sb.AppendLine("==========================================");
-        sb.AppendLine("     HIZLI MUTFAK - SİPARİŞ FİŞİ");
-        sb.AppendLine("==========================================");
-        sb.AppendLine($"Oyuncu       : {kullaniciAdi}");
-        sb.AppendLine($"Seviye       : {seviye}");
-        sb.AppendLine($"Tarih        : {DateTime.Now:dd.MM.yyyy HH:mm}");
-        sb.AppendLine($"Toplam Puan  : {puan}");
-        sb.AppendLine($"Doğru / Yanlış: {dogru} / {yanlis}");
-        sb.AppendLine("------------------------------------------");
-        sb.AppendLine("Hazırlanan Siparişler:");
-
-        if (siparisGecmisi.Count == 0)
-        {
-            sb.AppendLine(" - Hiç sipariş tamamlanmadı.");
-        }
-        else
-        {
-            foreach (string satir in siparisGecmisi)
-            {
-                sb.AppendLine($" - {satir}");
-            }
-        }
-
-        sb.AppendLine("==========================================");
-        File.WriteAllText(dosyaYolu, sb.ToString(), Encoding.UTF8);
-    }
-
-    /// <summary>
     /// Kullanıcının geçmiş skorlarını CSV dosyası olarak dışa aktarır.
     /// </summary>
     public static void SkorlariCsvKaydet(string dosyaYolu, List<OyunSkoru> skorlar)

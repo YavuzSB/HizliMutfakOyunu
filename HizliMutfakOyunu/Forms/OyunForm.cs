@@ -22,7 +22,6 @@ public class OyunForm : Form
 
     private List<string> _istenenSiparis = new();
     private readonly List<string> _hazirlananTepsi = new();
-    private readonly List<string> _siparisGecmisi = new();
 
     private readonly Label lblBilgi, lblSure, lblMesaj;
     private readonly ProgressBar pbSure;
@@ -183,7 +182,6 @@ public class OyunForm : Form
             int kazanilan = _seviye == 1 ? 10 : 20;
             _puan += kazanilan;
             _dogruSayisi++;
-            _siparisGecmisi.Add($"[DOĞRU +{kazanilan}p] {string.Join(" + ", _istenenSiparis)}");
 
             lblMesaj.ForeColor = Color.FromArgb(39, 174, 96);
             lblMesaj.Text = $"Harika! Doğru sipariş (+{kazanilan} puan).";
@@ -208,7 +206,6 @@ public class OyunForm : Form
         _puan = Math.Max(0, _puan - 5);
         _yanlisSayisi++;
         _can--;
-        _siparisGecmisi.Add($"[YANLIŞ -5p] {string.Join(" + ", _istenenSiparis)} ({sebep})");
 
         lblMesaj.ForeColor = Color.FromArgb(192, 57, 43);
         lblMesaj.Text = $"{sebep} (-5 puan, 1 can gitti)";
@@ -238,20 +235,10 @@ public class OyunForm : Form
 
         Veritabani.SkorKaydet(_kullanici.Id, _seviye, _puan, _dogruSayisi, _yanlisSayisi);
 
-        DialogResult cevap = MessageBox.Show(
-            $"Oyun Bitti!\n\nToplam Puan: {_puan}\nDoğru: {_dogruSayisi} | Yanlış: {_yanlisSayisi}\n\n" +
-            "Skor veritabanına kaydedildi. Sipariş fişini (.txt) kaydetmek ister misiniz?",
-            "Oyun Sonu", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+        MessageBox.Show(
+            $"Oyun Bitti!\n\nToplam Puan: {_puan}\nDoğru: {_dogruSayisi} | Yanlış: {_yanlisSayisi}\n\nSkorunuz veritabanına kaydedildi.",
+            "Oyun Sonu", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-        if (cevap == DialogResult.Yes)
-        {
-            using var sfd = new SaveFileDialog { Filter = "Metin Dosyası (*.txt)|*.txt", FileName = $"siparis_fisi_{DateTime.Now:yyyyMMdd_HHmm}.txt" };
-            if (sfd.ShowDialog() == DialogResult.OK)
-            {
-                DosyaYardimcisi.SiparisFisiKaydet(sfd.FileName, _kullanici.KullaniciAdi, _seviye, _puan, _dogruSayisi, _yanlisSayisi, _siparisGecmisi);
-                MessageBox.Show("Sipariş fişi kaydedildi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
         Close();
     }
 }
